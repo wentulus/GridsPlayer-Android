@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 启动器图标前景：2x2 分屏网格 + 播放三角，纯图形无文字 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 2x2 网格 -->
+    <path
+        android:pathData="M30,24 H45 A6,6 0 0 1 51,30 V45 A6,6 0 0 1 45,51 H30 A6,6 0 0 1 24,45 V30 A6,6 0 0 1 30,24 Z"
+        android:fillColor="#14252E"
+        android:strokeColor="#22E6FF"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M63,24 H78 A6,6 0 0 1 84,30 V45 A6,6 0 0 1 78,51 H63 A6,6 0 0 1 57,45 V30 A6,6 0 0 1 63,24 Z"
+        android:fillColor="#14252E"
+        android:strokeColor="#22E6FF"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M30,57 H45 A6,6 0 0 1 51,63 V78 A6,6 0 0 1 45,84 H30 A6,6 0 0 1 24,78 V63 A6,6 0 0 1 30,57 Z"
+        android:fillColor="#14252E"
+        android:strokeColor="#22E6FF"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M63,57 H78 A6,6 0 0 1 84,63 V78 A6,6 0 0 1 78,84 H63 A6,6 0 0 1 57,78 V63 A6,6 0 0 1 63,57 Z"
+        android:fillColor="#14252E"
+        android:strokeColor="#22E6FF"
+        android:strokeWidth="3.2" />
+
+    <!-- 各窗口播放三角 -->
+    <path
+        android:pathData="M33.5,32.5 L33.5,42.5 L42.5,37.5 Z"
+        android:fillColor="#FFB03A" />
+    <path
+        android:pathData="M66.5,32.5 L66.5,42.5 L75.5,37.5 Z"
+        android:fillColor="#FFB03A" />
+    <path
+        android:pathData="M33.5,65.5 L33.5,75.5 L42.5,70.5 Z"
+        android:fillColor="#FFB03A" />
+    <path
+        android:pathData="M66.5,65.5 L66.5,75.5 L75.5,70.5 Z"
+        android:fillColor="#FFB03A" />
+</vector>
