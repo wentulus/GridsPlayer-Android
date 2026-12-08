@@ -3,6 +3,8 @@ package com.example.ui.screens
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -163,6 +165,38 @@ import kotlin.math.roundToInt
 /** 播放进度落盘间隔：UI 按 200ms 刷新，持久化降频到 2 秒一次 */
 private const val PROGRESS_SAVE_INTERVAL_MS = 2_000L
 
+/**
+ * 分帧释放播放器：退出网格播放时多个 ExoPlayer 若在同一帧集中 release()，
+ * 会因停止渲染线程、销毁硬件解码器造成明显卡顿，这里按固定间隔逐个释放。
+ */
+private object PlayerReleaseQueue {
+    private val handler = Handler(Looper.getMainLooper())
+    private val pending = ArrayDeque<ExoPlayer>()
+    private var scheduled = false
+
+    fun release(player: ExoPlayer) {
+        pending.addLast(player)
+        if (!scheduled) {
+            scheduled = true
+            handler.postDelayed({ drainOne() }, 48L)
+        }
+    }
+
+    private fun drainOne() {
+        val player = pending.removeFirstOrNull()
+        if (player == null) {
+            scheduled = false
+            return
+        }
+        runCatching { player.release() }
+        if (pending.isNotEmpty()) {
+            handler.postDelayed({ drainOne() }, 32L)
+        } else {
+            scheduled = false
+        }
+    }
+}
+
 enum class DragGestureAction {
     NONE,
     SEEK,
@@ -239,8 +273,8 @@ fun PlayerScreen(
             if (focusedIndex != null) {
                 BackHandler { viewModel.exitSlotFullscreen() }
             }
+            // 单格全屏：只渲染聚焦窗口，占据整个播放区域
             val panesToRender = if (focusedIndex != null) {
-                // 单格全屏：只渲染聚焦窗口，占据整个播放区域
                 listOf(focusedIndex to GridPane("focused", 0f, 0f, 1f, 1f))
             } else {
                 gridLayout.panes.mapIndexed { index, pane -> index to pane }
@@ -810,8 +844,7 @@ fun SinglePlayerCell(
     }
 
     // 多屏锁定联动
-    LaunchedEffect(isSynced, syncVolume) {
-        if (isSynced) {
+    LaunchedEffect(isSynced, syncVolume) {        if (isSynced) {
             localVolume = syncVolume
             exoPlayer.volume = syncVolume
         }
@@ -911,7 +944,9 @@ fun SinglePlayerCell(
                     ?.let { onSaveProgress(media.uri, it) }
             }
             exoPlayer.removeListener(listener)
-            exoPlayer.release()
+            // 先暂停静音，再交给分帧队列释放：界面先切换，释放动作分散到后续帧
+            runCatching { exoPlayer.pause() }
+            PlayerReleaseQueue.release(exoPlayer)
         }
     }
 
